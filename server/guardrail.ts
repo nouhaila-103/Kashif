@@ -79,7 +79,7 @@ const SHORTLINK_PATTERNS = [
   /http:\/\/[^\s]+/i, // Non-secure plain HTTP links
 ];
 
-export function runDeterministicGuardrail(text: string): GuardrailResult {
+export function runDeterministicGuardrail(text: string, userLanguage: 'fr' | 'ar' | 'en' = 'fr'): GuardrailResult {
   const normalized = text.toLowerCase();
   const triggered_rules: string[] = [];
   const matched_keywords: string[] = [];
@@ -151,10 +151,11 @@ export function runDeterministicGuardrail(text: string): GuardrailResult {
   // Remove duplicates from matched keywords
   const uniqueKeywords = Array.from(new Set(matched_keywords));
 
-  const reasoning =
-    triggered_rules.length > 0
-      ? `Deterministic guardrail triggered ${triggered_rules.length} rule(s): ${triggered_rules.join('; ')}`
-      : 'No suspicious security patterns or forbidden keyword combinations detected.';
+  const reasoning = userLanguage === 'ar'
+    ? triggered_rules.length > 0 ? `تم تفعيل ${triggered_rules.length} من قواعد الأمان.` : 'لم يتم العثور على مؤشرات أمان مشبوهة.'
+    : userLanguage === 'en'
+    ? triggered_rules.length > 0 ? `${triggered_rules.length} security rule(s) were triggered.` : 'No suspicious security patterns were detected.'
+    : triggered_rules.length > 0 ? `${triggered_rules.length} règle(s) de sécurité déclenchée(s).` : 'Aucun signe de sécurité suspect détecté.';
 
   return {
     verdict,

@@ -593,36 +593,6 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
                 {t.hero.subheadline}
               </p>
 
-              {/* Live Trust Metrics Strip with Animated Numbers */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#E8E2EE] max-w-2xl">
-                <div className="space-y-1">
-                  <div className="font-mono text-2xl sm:text-3xl font-black text-[#161824]">
-                    <CountUp end={15} suffix="+" />
-                  </div>
-                  <div className="text-xs text-[#706A82] font-medium leading-tight">
-                    {t.hero.stat1Label}
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="font-mono text-2xl sm:text-3xl font-black text-[#16A34A]">
-                    <CountUp end={100} suffix="%" />
-                  </div>
-                  <div className="text-xs text-[#706A82] font-medium leading-tight">
-                    {t.hero.stat2Label}
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="font-mono text-2xl sm:text-3xl font-black text-[#7C3AED]">
-                    <CountUp end={0} suffix="" />
-                  </div>
-                  <div className="text-xs text-[#706A82] font-medium leading-tight">
-                    {t.hero.stat3Label}
-                  </div>
-                </div>
-              </div>
-
               {/* Scam Shield Switch Prompt Card */}
               {onSwitchToScamShield && (
                 <div
@@ -663,7 +633,7 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
       {/* 2. MODE TOGGLE (AUDIT COMPLET VS VÉRIFIER AVANT DE PUBLIER) */}
       {!report && (
         <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-2 bg-[#EDE8F7]/70 rounded-3xl border border-[#DDD6EE] shadow-2xs">
+          <div className="flex flex-col sm:flex-row items-center justify-start gap-4 p-2 bg-[#EDE8F7]/70 rounded-3xl border border-[#DDD6EE] shadow-2xs">
             <div className="flex items-center gap-2 w-full sm:w-auto">
               {/* Mode 1: Audit complet (Default / Primary) */}
               <button
@@ -704,16 +674,12 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
               </button>
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 text-xs text-[#706A82] px-3 font-medium">
-              <Lock className="w-3.5 h-3.5 text-[#16A34A]" />
-              <span>{t.modes.trustNotice}</span>
-            </div>
           </div>
 
           {/* Active Mode Banner & Drop Zone Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-center">
             {/* Left explainer text (7 cols) */}
-            <div className="lg:col-span-7 text-left rtl:text-right space-y-4">
+            <div className="text-left rtl:text-right space-y-4">
               <h2 className="font-serif-headline text-2xl sm:text-3xl font-normal text-[#161824] leading-snug">
                 {checkMode === 'full' ? t.modes.fullHeroTitle : t.modes.quickHeroTitle}
               </h2>
@@ -723,7 +689,7 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
             </div>
 
             {/* Right Drop Zone with Physical Layered Depth (5 cols) */}
-            <div className="lg:col-span-5 relative">
+            <div className="relative w-full max-w-xl mx-auto">
               <div
                 className={`absolute -inset-2 bg-gradient-to-br from-[#EDE8F7] to-[#E0E7FF] rounded-3xl -rotate-1 border border-[#DDD6EE] -z-10 transition-all duration-300 ${
                   isDragging ? 'translate-x-4 translate-y-4 -rotate-2 bg-[#E9D5FF]' : 'translate-x-2.5 translate-y-2.5'

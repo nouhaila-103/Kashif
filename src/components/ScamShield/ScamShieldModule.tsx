@@ -443,21 +443,6 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
             </div>
           </div>
 
-          {/* Small Trust Strip near dropzone */}
-          <div className="pt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#706A82] border-t border-[#EDE8F7]">
-            <span className="flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5 text-[#7C3AED]" />
-              {t.trust1}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5 text-[#0284C7]" />
-              {t.trust2}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#16A34A]" />
-              {t.trust3}
-            </span>
-          </div>
         </div>
       ) : (
         /* Results View */

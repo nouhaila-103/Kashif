@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, Terminal } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import { Language } from '../types.ts';
 import { translations } from '../i18n.ts';
 
@@ -10,14 +10,12 @@ interface FooterProps {
     latency_ms: number;
     fallback_used?: boolean;
   };
-  onOpenDebug: () => void;
   onOpenBenchmarks?: () => void;
   lang: Language;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   lastExecution,
-  onOpenDebug,
   onOpenBenchmarks,
   lang,
 }) => {
@@ -60,19 +58,11 @@ export const Footer: React.FC<FooterProps> = ({
           )}
         </div>
 
-        {/* Bottom footer row: Responsible AI Disclaimer & Debug Trigger */}
+        {/* Bottom footer row: Responsible AI Disclaimer */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#867F95]">
           <span>
             {t.footer.zeroPersistence}
           </span>
-          <button
-            onClick={onOpenDebug}
-            className="flex items-center gap-1.5 text-[#6B647B] hover:text-[#7C3AED] hover:underline transition-colors"
-            title="Inspect raw model payload and guardrail debug logs"
-          >
-            <Terminal className="w-3.5 h-3.5 text-[#8B5CF6]" />
-            <span className="font-mono text-[11px]">{t.footer.debugPanel}</span>
-          </button>
         </div>
       </div>
     </footer>

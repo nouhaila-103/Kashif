@@ -11,6 +11,10 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
 const patternsPath = path.join(rootDir, 'knowledge', 'scam_patterns.json');
 
+function localized(lang: 'fr' | 'ar' | 'en', fr: string, ar: string, en: string): string {
+  return lang === 'ar' ? ar : lang === 'en' ? en : fr;
+}
+
 interface ScamPattern {
   id: string;
   name: string;
@@ -145,7 +149,9 @@ export async function analyzeScamRisk(params: {
   }
 
   // 2. Parallel Guardrail execution (deterministic keyword & pattern rules)
-  const guardrailResult = runDeterministicGuardrail(workingText);
+  const userLanguage = params.userLanguage || 'fr';
+  const langName = userLanguage === 'ar' ? 'Arabic' : userLanguage === 'en' ? 'English' : 'French';
+  const guardrailResult = runDeterministicGuardrail(workingText, userLanguage);
 
   // 3. Grounding Context retrieval from scam_patterns.json
   const relevantPatterns = retrieveRelevantPatterns(workingText);
@@ -166,6 +172,8 @@ export async function analyzeScamRisk(params: {
       : '';
 
   const systemPrompt = `You are Kashif (كاشف) Scam Shield, an expert cyber defense AI specializing in detecting social engineering, SMS phishing (smishing), email phishing, OTP theft, and financial fraud, specifically in Morocco and North Africa (covering Moroccan Darija in Arabic & Latin script, standard Arabic, French, and English).
+
+Write every user-facing result entirely in ${langName}, regardless of the language of the analyzed message. This applies to confidence_reason, red flag descriptions, explanation, advice, reporting contacts, and personalization risk reason. Keep quote_from_message excerpts verbatim in their original language.
 
 STRICT VERDICT RULES:
 - "scam": High likelihood of deception, fraud, theft, phishing, or social engineering.
@@ -188,20 +196,20 @@ Return ONLY valid JSON matching this schema:
 {
   "verdict": "safe" | "suspicious" | "scam",
   "confidence": number between 0.00 and 1.00 (evaluate objectively, do NOT give static or round numbers),
-  "confidence_reason": "string explaining how the confidence was computed",
+  "confidence_reason": "string in ${langName} explaining how confidence was computed",
   "matched_patterns": ["string ids of matched patterns, or empty"],
   "red_flags": [
     {
-      "flag": "string describing the red flag",
+      "flag": "string in ${langName} describing the red flag",
       "quote_from_message": "exact verbatim excerpt from message"
     }
   ],
-  "explanation": "2-3 clear sentences in the language of the message (or ${params.userLanguage || 'French'})",
-  "what_to_do": ["3 concrete, numbered action steps for the user"],
-  "report_to": ["Specific organizations to report this to (e.g. DGSN Cybercrime, Bank, Carrier)"],
+  "explanation": "2-3 clear sentences in ${langName}",
+  "what_to_do": ["3 concrete action steps written in ${langName}"],
+  "report_to": ["Specific organizations to report this to, written in ${langName}"],
   "personalization_risk": {
     "detected": boolean,
-    "reason": "string explaining connection to exposed data, or empty"
+    "reason": "string in ${langName} explaining connection to exposed data, or empty"
   }
 }`;
 
@@ -241,7 +249,7 @@ Return ONLY valid JSON matching this schema:
   // 4. Merge LLM verdict and Guardrail verdict
   let llmVerdict: Verdict = 'safe';
   let confidence = 0.5;
-  let confidenceReason = 'Computed from deterministic rule evaluation';
+  let confidenceReason = localized(userLanguage, 'Confiance calculée à partir des règles déterministes.', 'تم احتساب مستوى الثقة باستخدام القواعد المحددة.', 'Confidence calculated from deterministic rules.');
   let matchedPatterns: string[] = [];
   let redFlags: RedFlag[] = [];
   let explanation = '';
@@ -255,7 +263,7 @@ Return ONLY valid JSON matching this schema:
       llmVerdict = 'suspicious';
     }
     confidence = typeof llmResult.confidence === 'number' ? Math.min(Math.max(llmResult.confidence, 0.05), 0.99) : 0.85;
-    confidenceReason = llmResult.confidence_reason || 'Evaluated through multi-step pattern grounding and semantic risk analysis';
+    confidenceReason = llmResult.confidence_reason || localized(userLanguage, 'Évalué à partir des règles et d’une analyse sémantique du risque.', 'تم التقييم بالاستناد إلى القواعد والتحليل الدلالي للمخاطر.', 'Evaluated using rule grounding and semantic risk analysis.');
     matchedPatterns = Array.isArray(llmResult.matched_patterns) ? llmResult.matched_patterns : [];
     redFlags = Array.isArray(llmResult.red_flags) ? llmResult.red_flags : [];
     explanation = llmResult.explanation || '';
@@ -287,7 +295,7 @@ Return ONLY valid JSON matching this schema:
   if (guardrailResult.triggered_rules.length > 0 && redFlags.length === 0) {
     for (const rule of guardrailResult.triggered_rules) {
       redFlags.push({
-        flag: rule,
+        flag: localized(userLanguage, 'Règle de sécurité déclenchée : vérifiez les demandes ou liens suspects.', 'تم تفعيل قاعدة أمان: تحقق من الطلبات أو الروابط المشبوهة.', 'Security rule triggered: check suspicious requests or links.'),
         quote_from_message: guardrailResult.matched_keywords.slice(0, 3).join(', ') || 'Triggered security rule',
       });
     }
@@ -299,7 +307,7 @@ Return ONLY valid JSON matching this schema:
   let finalConfidence = confidence;
   if (escalated) {
     finalConfidence = Math.max(confidence, 0.91);
-    confidenceReason = `${confidenceReason} (Escalated to '${finalVerdict}' by deterministic guardrail: ${guardrailResult.triggered_rules[0] || 'critical risk rules'})`;
+    confidenceReason = `${confidenceReason} ${localized(userLanguage, 'Une règle de sécurité a renforcé le niveau de risque.', 'رفعت قاعدة أمان مستوى المخاطر.', 'A security rule increased the risk level.')}`;
   }
 
   // Mask PII in returned quotes and explanations

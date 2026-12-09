@@ -11,7 +11,6 @@ import { ScamShieldModule } from './components/ScamShield/ScamShieldModule.tsx';
 import { ExposureCheckModule } from './components/ExposureCheck/ExposureCheckModule.tsx';
 import { BenchmarkModule } from './components/Benchmark/BenchmarkModule.tsx';
 import { MonitoringDashboard } from './components/Monitoring/MonitoringDashboard.tsx';
-import { DebugModal } from './components/DebugModal.tsx';
 import { Language, ScamShieldResponse, ExposureReport } from './types.ts';
 import { translations } from './i18n.ts';
 import { CheckCircle2 } from 'lucide-react';
@@ -30,7 +29,6 @@ export default function App() {
   const [lastScamResult, setLastScamResult] = useState<ScamShieldResponse | null>(null);
   const [exposureReport, setExposureReport] = useState<ExposureReport | null>(null);
   const [personalExposureCategories, setPersonalExposureCategories] = useState<string[]>([]);
-  const [isDebugOpen, setIsDebugOpen] = useState(false);
   const [purgeAlert, setPurgeAlert] = useState<string | null>(null);
 
   // Subtle mouse parallax for background organic cutout shapes (4-8px offset)
@@ -53,14 +51,6 @@ export default function App() {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = lang;
   }, [lang]);
-
-  // Check ?debug=1 URL parameter
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('debug') === '1') {
-      setIsDebugOpen(true);
-    }
-  }, []);
 
   const handlePurgeSession = async () => {
     try {
@@ -139,18 +129,11 @@ export default function App() {
         {/* Technical Footer */}
         <Footer
           lastExecution={lastExecution}
-          onOpenDebug={() => setIsDebugOpen(true)}
           onOpenBenchmarks={() => setActiveTab('benchmarks')}
           lang={lang}
         />
       </div>
 
-      {/* Hidden Dev Debug Panel (?debug=1) */}
-      <DebugModal
-        isOpen={isDebugOpen}
-        onClose={() => setIsDebugOpen(false)}
-        lastScamResult={lastScamResult}
-      />
     </div>
   );
 }

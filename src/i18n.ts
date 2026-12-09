@@ -12,14 +12,12 @@ export interface Translations {
   header: {
     purgeBtn: string;
     purgeSuccess: string;
-    debugToggle: string;
   };
   footer: {
     poweredBy: string;
     stackDesc: string;
     autoFallback: string;
     zeroPersistence: string;
-    debugPanel: string;
     reliabilityLink: string;
   };
   hero: {
@@ -45,7 +43,6 @@ export interface Translations {
     fullBadge: string;
     quickTab: string;
     quickBadge: string;
-    trustNotice: string;
     fullHeroTitle: string;
     fullHeroSub: string;
     quickHeroTitle: string;
@@ -210,9 +207,6 @@ export interface Translations {
     confidence: string;
     guardrailBadge: string;
     personalizationRiskBadge: string;
-    trust1: string;
-    trust2: string;
-    trust3: string;
   };
   benchmarks: {
     eyebrow: string;
@@ -244,7 +238,6 @@ export interface Translations {
     deleteSession: string;
     sessionDeleted: string;
     aiNotice: string;
-    debugView: string;
     realExecution: string;
   };
 }
@@ -280,14 +273,12 @@ const rawTranslations: Record<Language, Translations> = {
     header: {
       purgeBtn: 'Purger la session',
       purgeSuccess: 'Session effacée : toutes les données en mémoire ont été purgées.',
-      debugToggle: 'Debug',
     },
     footer: {
       poweredBy: 'Analyse propulsée par',
       stackDesc: 'Architecture hybride multi-modèles Kashif (OpenAI · Gemini · Groq · Brev) avec garde-fous stricts',
       autoFallback: 'auto-fallback',
       zeroPersistence: 'Zéro persistance en mémoire · L’IA conseille, vous décidez',
-      debugPanel: 'panneau de debug',
       reliabilityLink: "Voir les résultats de fiabilité et l'architecture technique →",
     },
     hero: {
@@ -313,7 +304,6 @@ const rawTranslations: Record<Language, Translations> = {
       fullBadge: 'Profil existant',
       quickTab: 'Vérifier avant de publier',
       quickBadge: 'Capture ou Vidéo',
-      trustNotice: '100% en mémoire locale · Aucun mot de passe requis',
       fullHeroTitle: 'Un profil ne montre que ce que vous choisissez. Votre export montre tout — même ce que vous avez oublié.',
       fullHeroSub: 'Instagram, Facebook et TikTok vous permettent de télécharger gratuitement votre archive officielle de données (aucun mot de passe nécessaire). Elle contient l’intégralité de vos publications, légendes, commentaires, historique de géolocalisation et recherches passées.',
       quickHeroTitle: 'Sur le point de publier ? Vérifiez d’abord ce que ce post révèle.',
@@ -384,7 +374,6 @@ const rawTranslations: Record<Language, Translations> = {
     },
     ownership: {
       title: 'Contrôle d’appartenance & anti-abus',
-      expl: 'Si vous contrôlez l’email lié au compte, vous prouvez votre légitimité — le même modèle de confiance que la récupération de compte. Aucune donnée n’est conservée.',
       emailLabel: 'Votre adresse email',
       usernameLabel: 'Nom d’utilisateur du compte',
       otpBtn: 'Code OTP',
@@ -478,9 +467,6 @@ const rawTranslations: Record<Language, Translations> = {
       confidence: 'Indice de confiance',
       guardrailBadge: 'Vérifié par garde-fou déterministe',
       personalizationRiskBadge: 'Risque de ciblage personnalisé détecté',
-      trust1: '15+ signatures marocaines',
-      trust2: '100% traitement en mémoire',
-      trust3: 'Aucun mot de passe requis',
     },
     benchmarks: {
       eyebrow: 'ÉVALUATION & VALIDATION',
@@ -512,7 +498,6 @@ const rawTranslations: Record<Language, Translations> = {
       deleteSession: 'Purger la session',
       sessionDeleted: 'Toutes les données en mémoire ont été effacées.',
       aiNotice: 'L’intelligence artificielle peut se tromper : vous gardez le jugement final.',
-      debugView: 'Mode débogage (?debug=1)',
       realExecution: 'Mesure réelle en direct',
     },
   },
@@ -529,14 +514,12 @@ const rawTranslations: Record<Language, Translations> = {
     header: {
       purgeBtn: 'مسح الجلسة',
       purgeSuccess: 'تم مسح الجلسة: تم تفريغ كافة البيانات من الذاكرة فوراً.',
-      debugToggle: 'التصحيح',
     },
     footer: {
       poweredBy: 'التحليل مدعوم بواسطة',
       stackDesc: 'بنية كاشف الهجينة متعددة النماذج (OpenAI · Gemini · Groq · Brev) مع حواجز أمان صارمة',
       autoFallback: 'تحويل تلقائي',
       zeroPersistence: 'لا تخزين في الذاكرة الدائمة · الذكاء الاصطناعي يوجه وأنت تقرر',
-      debugPanel: 'لوحة التصحيح',
       reliabilityLink: 'عرض نتائج اختبارات الموثوقية والهندسة التقنية ←',
     },
     hero: {
@@ -562,7 +545,6 @@ const rawTranslations: Record<Language, Translations> = {
       fullBadge: 'الحساب الحالي',
       quickTab: 'تحقق قبل النشر',
       quickBadge: 'صورة أو فيديو',
-      trustNotice: '100% في الذاكرة المحلية · دون الحاجة لكلمة سر',
       fullHeroTitle: 'الملف الشخصي يظهر ما تختاره فقط. ملف التصدير يكشف كل شيء — حتى ما نسيته.',
       fullHeroSub: 'تتيح لك منصات إنستغرام وفيسبوك وتيك توك تنزيل أرشيف بياناتك الرسمي مجاناً (دون الحاجة لكلمة سر). يحتوي على كافة المنشورات والتعليقات وسجل المواقع والبحث.',
       quickHeroTitle: 'على وشك النشر؟ تحقق أولاً مما قد يكشفه هذا المنشور.',
@@ -727,9 +709,6 @@ const rawTranslations: Record<Language, Translations> = {
       confidence: 'نسبة التأكيد',
       guardrailBadge: 'مؤكد بقواعد الأمان الحتمية',
       personalizationRiskBadge: 'تم رصد استهداف مخصص لمعلوماتك',
-      trust1: 'أكثر من 15 نمط احتيال مغربي',
-      trust2: 'معالجة مؤقتة في الذاكرة 100%',
-      trust3: 'لا نطلب أي كلمة سر مطلقا',
     },
     benchmarks: {
       eyebrow: 'التقييم والتحقق',
@@ -761,7 +740,6 @@ const rawTranslations: Record<Language, Translations> = {
       deleteSession: 'مسح الجلسة فوراً',
       sessionDeleted: 'تم مسح جميع البيانات من الذاكرة بالكامل.',
       aiNotice: 'الذكاء الاصطناعي قد يخطئ — القرار النهائي بيدك دائماً.',
-      debugView: 'لوحة التطوير (?debug=1)',
       realExecution: 'قياس زمني حقيقي',
     },
   },
@@ -778,14 +756,12 @@ const rawTranslations: Record<Language, Translations> = {
     header: {
       purgeBtn: 'Purge Session',
       purgeSuccess: 'Session cleared: all memory data purged successfully.',
-      debugToggle: 'Debug',
     },
     footer: {
       poweredBy: 'Analysis powered by',
       stackDesc: 'Kashif Hybrid Multi-Provider Architecture (OpenAI · Gemini · Groq · Brev) with strict deterministic guardrails',
       autoFallback: 'auto-fallback',
       zeroPersistence: 'Strict in-memory zero persistence · AI advises, you decide',
-      debugPanel: 'debug panel',
       reliabilityLink: 'View reliability benchmark results & technical architecture →',
     },
     hero: {
@@ -811,7 +787,6 @@ const rawTranslations: Record<Language, Translations> = {
       fullBadge: 'Existing Profile',
       quickTab: 'Check Before Posting',
       quickBadge: 'Image or Video',
-      trustNotice: '100% in local memory · Zero passwords needed',
       fullHeroTitle: 'A profile only shows what you choose. Your export reveals everything — even what you’ve forgotten.',
       fullHeroSub: 'Instagram, Facebook, and TikTok allow you to download your official data archive for free (no passwords needed). It contains your complete posts, captions, comments on others, location history, and past searches.',
       quickHeroTitle: 'About to post? Check what it reveals first.',
@@ -882,7 +857,6 @@ const rawTranslations: Record<Language, Translations> = {
     },
     ownership: {
       title: 'Anti-Misuse & Ownership Check',
-      expl: 'If you control the email tied to the account, you prove legitimate ownership — the same trust model platforms use for account recovery. We store nothing.',
       emailLabel: 'Your Email Address',
       usernameLabel: 'Account Username',
       otpBtn: 'OTP Code',
@@ -976,9 +950,6 @@ const rawTranslations: Record<Language, Translations> = {
       confidence: 'Confidence Score',
       guardrailBadge: 'Enforced by Deterministic Guardrail',
       personalizationRiskBadge: 'Personalized Spear-Phishing Risk Detected',
-      trust1: '15+ Moroccan scam patterns',
-      trust2: '100% in-memory processing',
-      trust3: 'Zero passwords requested',
     },
     benchmarks: {
       eyebrow: 'BENCHMARK & VALIDATION',
@@ -1010,7 +981,6 @@ const rawTranslations: Record<Language, Translations> = {
       deleteSession: 'Purge Session',
       sessionDeleted: 'All in-memory session traces purged successfully.',
       aiNotice: 'AI models can make mistakes — always exercise ultimate judgment.',
-      debugView: 'Developer Panel (?debug=1)',
       realExecution: 'Real measured execution',
     },
   },
