@@ -60,6 +60,7 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Bottom footer row: Responsible AI Disclaimer */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#867F95]">
+          <img src="/logo-full.png" alt="Kashif" className="h-16 w-[70px] object-contain" />
           <span>
             {t.footer.zeroPersistence}
           </span>

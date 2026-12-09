@@ -24,23 +24,12 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="w-full border-b border-[#E8E2EE] bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-40 shadow-[0_2px_12px_-4px_rgba(99,102,241,0.04)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-24 flex items-center justify-between gap-4 sm:gap-6">
         {/* Logo and Tagline */}
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7C3AED] via-[#6366F1] to-[#38BDF8] flex items-center justify-center text-white shadow-[0_4px_16px_rgba(99,102,241,0.25)]">
-            <ShieldCheck className="w-5 h-5" strokeWidth={2.1} />
-          </div>
-          <div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-serif-headline text-2xl font-bold tracking-tight text-[#161824]">
-                Kashif
-              </span>
-              <span className="font-arabic text-lg font-semibold bg-gradient-to-r from-[#7C3AED] to-[#38BDF8] bg-clip-text text-transparent">
-                كاشف
-              </span>
-            </div>
-            <p className="hidden sm:block text-xs text-[#6B647B] font-medium tracking-tight">
-              {t.appSubtitle}
-            </p>
-          </div>
+        <div className="flex items-center shrink-0 min-w-0">
+          <img src="/logo-full.png" alt="Kashif" className="hidden sm:block h-[76px] w-[82px] object-contain" />
+          <img src="/logo-icon.png" alt="Kashif" className="sm:hidden h-12 w-12 object-contain" />
+          <p className="hidden sm:block ms-3 text-xs text-[#6B647B] font-medium tracking-tight">
+            {t.appSubtitle}
+          </p>
         </div>
 
         {/* Elevated Tactile Navigation Pill (smooth sliding indicator & minimal cyber icons) */}
