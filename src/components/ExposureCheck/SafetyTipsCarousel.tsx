@@ -269,10 +269,10 @@ export const SafetyTipsCarousel: React.FC<SafetyTipsCarouselProps> = ({ lang }) 
 
   const eyebrowLabel =
     lang === 'fr'
-      ? 'LE SAVIEZ-VOUS ? — RÉFLEXES DE CYBER-DÉFENSE QUOTIDIENNE'
+      ? "LE SAVIEZ-VOUS ? RÉFLEXES DE CYBER-DÉFENSE AU QUOTIDIEN"
       : lang === 'ar'
-      ? 'هل تعلم؟ — قواعد الحماية واليقظة اليومية'
-      : 'DID YOU KNOW? — DAILY CYBER DEFENSE HABITS';
+      ? "هل تعلم؟ قواعد الحماية واليقظة اليومية"
+      : 'DID YOU KNOW? DAILY CYBER DEFENSE HABITS';
 
   const reflexHeading =
     lang === 'fr'
