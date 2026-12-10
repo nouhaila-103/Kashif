@@ -922,6 +922,13 @@ OUTPUT JSON FORMAT:
       latency_ms: res.latency_ms,
     };
   } catch (err) {
-    throw new Error('The AI simulation failed. Please try again.');
+    const detail = err instanceof Error ? err.message : String(err);
+    console.warn('[ExposureSimulation] Provider call failed:', detail);
+    const message = userLanguage === 'ar'
+      ? '\u0645\u062d\u0627\u0643\u0627\u0629 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629. \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u0627\u064b.'
+      : userLanguage === 'en'
+      ? 'AI simulation is unavailable. Please try again later.'
+      : 'La simulation IA est indisponible. R\u00e9essayez plus tard.';
+    throw new Error(message);
   }
 }

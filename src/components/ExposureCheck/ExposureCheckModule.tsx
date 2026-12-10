@@ -504,7 +504,7 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
       setSimulation(simData);
     } catch (err: any) {
       console.error(err);
-      setErrorMessage((err as Error).message);
+      setErrorMessage(t.report.simulationError);
     } finally {
       setIsSimulating(false);
     }
@@ -1311,11 +1311,6 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
               </span>
             )}
           </div>
-
-          <p className="text-xs text-[#706A5F] leading-relaxed">
-            {t.ownership.expl}
-          </p>
-
           {verificationStep !== 'verified' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
@@ -1445,9 +1440,6 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
                   <div>
                     {t.report.auditLatency} <strong>{(report.total_latency_ms / 1000).toFixed(2)}s</strong>
                   </div>
-                  {report.verified_via_email && (
-                    <div className="text-[#16A34A] font-bold">{t.report.verifiedOwner}</div>
-                  )}
                 </div>
               </div>
 
@@ -1575,12 +1567,9 @@ export const ExposureCheckModule: React.FC<ExposureCheckModuleProps> = ({
               <Crosshair className="w-4 h-4 text-[#7C3AED] shrink-0" />
               <span className="text-[#575146]">
                 <strong className="text-[#161824]">{t.report.exifTitle}</strong>{' '}
-                {report.per_image_results[0]?.exif_data?.note || (lang === 'fr' ? 'Audit certifié en mémoire volatile conforme aux normes de protection.' : lang === 'ar' ? 'تدقيق معتمد في الذاكرة المؤقتة متوافق مع معايير حماية البيانات.' : 'Certified in-memory audit compliant with privacy protection standards.')}
+                {report.per_image_results[0]?.exif_data?.note || ''}
               </span>
             </div>
-            <span className="text-[10px] font-mono text-[#706A82] px-2.5 py-0.5 rounded-full bg-white border border-[#DDD6EE] shrink-0 shadow-2xs">
-              {t.report.gdprNotice}
-            </span>
           </div>
 
           {/* Full Export Summary Metric Strip */}

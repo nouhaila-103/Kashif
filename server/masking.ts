@@ -8,10 +8,8 @@ export function maskPII(text: string): string {
 
   let masked = text;
 
-  // Mask Moroccan phone numbers (+212 or 06/07)
-  masked = masked.replace(/(?:(?:\+|00)212|0)([5-7]\d)(\d{4})(\d{2,4})/g, (match, p1, p2, p3) => {
-    return `${match.startsWith('0') ? '0' : '+212 '}${p1}****${p3}`;
-  });
+  // Replace complete Moroccan mobile and landline numbers.
+  masked = masked.replace(/(?<!\d)(?:(?:\+|00)212[\s.-]?[5-7](?:[\s.-]?\d){8}|0[5-7](?:[\s.-]?\d){7,8})(?!\d)/g, String.fromCharCode(0x2022).repeat(10));
 
   // Mask email addresses
   masked = masked.replace(/([a-zA-Z0-9_.+-])[a-zA-Z0-9_.+-]*@([a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)/g, (match, firstLetter, domain) => {

@@ -20,6 +20,7 @@ export interface ScamShieldResponse {
   guardrail_escalated: boolean;
   confidence: number;
   confidence_reason: string;
+  known_link_no_signal?: boolean;
   matched_patterns: string[];
   red_flags: RedFlag[];
   explanation: string;

@@ -16,6 +16,34 @@ import {
 import { Language, ScamShieldResponse, RedFlag } from '../../types.ts';
 import { translations } from '../../i18n.ts';
 
+async function decodeQrFromImage(image: CanvasImageSource, width: number, height: number): Promise<string | null> {
+  if (!width || !height) return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return null;
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height);
+  const { default: jsQR } = await import('jsqr');
+  return jsQR(pixels.data, width, height, { inversionAttempts: 'attemptBoth' })?.data ?? null;
+}
+
+async function decodeQrFromFile(file: File): Promise<string | null> {
+  const previewUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = previewUrl;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error('Image decode failed'));
+    });
+    return await decodeQrFromImage(image, image.naturalWidth, image.naturalHeight);
+  } finally {
+    URL.revokeObjectURL(previewUrl);
+  }
+}
+
 interface ScamShieldModuleProps {
   lang: Language;
   onExecutionComplete: (info: { provider: string; model: string; latency_ms: number; fallback_used?: boolean }) => void;
@@ -35,6 +63,7 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
   const common = translations[lang].common;
 
   const [inputText, setInputText] = useState('');
+  const [decodedQrUrl, setDecodedQrUrl] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<{ base64: string; mimeType: string; previewUrl: string } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -43,6 +72,8 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
   const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const goodQrImageRef = useRef<HTMLImageElement>(null);
+  const suspiciousQrImageRef = useRef<HTMLImageElement>(null);
 
   // Global paste handler (Ctrl+V anywhere in module)
   useEffect(() => {
@@ -65,22 +96,33 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
 
     window.addEventListener('paste', handlePaste);
     return () => window.removeEventListener('paste', handlePaste);
-  }, []);
+  }, [lang, t.qrDecodeFailed]);
 
-  const handleImageFile = (file: File) => {
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
-      setErrorMessage(lang === 'ar' ? 'يرجى تحميل ملف صورة صالح (PNG, JPG, WebP).' : 'Veuillez importer une image valide (PNG, JPG, WebP).');
+      setErrorMessage(t.qrDecodeFailed);
       return;
     }
+    const previewUrl = URL.createObjectURL(file);
+    let qrPayload: string | null = null;
+    try {
+      qrPayload = (await decodeQrFromFile(file))?.trim() || null;
+      if (qrPayload && !/^https?:\/\/\S+$/i.test(qrPayload)) qrPayload = null;
+    } catch {
+      qrPayload = null;
+    }
+    setDecodedQrUrl(qrPayload);
+    if (qrPayload) setInputText(qrPayload);
+    else if (decodedQrUrl) setInputText('');
     const reader = new FileReader();
     reader.onload = () => {
       const base64Str = reader.result as string;
-      setSelectedImage({
-        base64: base64Str,
-        mimeType: file.type,
-        previewUrl: URL.createObjectURL(file),
-      });
+      setSelectedImage({ base64: base64Str, mimeType: file.type, previewUrl });
       setErrorMessage(null);
+    };
+    reader.onerror = () => {
+      URL.revokeObjectURL(previewUrl);
+      setErrorMessage(t.qrDecodeFailed);
     };
     reader.readAsDataURL(file);
   };
@@ -141,13 +183,38 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
 
   const loadSample = (sampleText: string) => {
     setInputText(sampleText);
+    setDecodedQrUrl(null);
     setSelectedImage(null);
     handleRunAnalysis(sampleText, null);
+  };
+
+  const handleDemoQr = async (image: HTMLImageElement | null) => {
+    if (!image?.complete || !image.naturalWidth) {
+      setErrorMessage(t.qrDecodeFailed);
+      return;
+    }
+    let decoded: string | undefined;
+    try {
+      decoded = (await decodeQrFromImage(image, image.naturalWidth, image.naturalHeight))?.trim();
+    } catch {
+      setErrorMessage(t.qrDecodeFailed);
+      return;
+    }
+    if (!decoded || !/^https?:\/\/\S+$/i.test(decoded)) {
+      setErrorMessage(t.qrDecodeFailed);
+      return;
+    }
+    setDecodedQrUrl(decoded);
+    setInputText(decoded);
+    setSelectedImage(null);
+    setErrorMessage(null);
+    void handleRunAnalysis(decoded, null);
   };
 
   const resetAnalysis = () => {
     setLastResult(null);
     setInputText('');
+    setDecodedQrUrl(null);
     setSelectedImage(null);
     setErrorMessage(null);
   };
@@ -166,11 +233,17 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
         return { ...rf, pos, length: rf.quote_from_message.length };
       })
       .filter((rf) => rf.pos !== -1)
-      .sort((a, b) => a.pos - b.pos);
+      .sort((a, b) => a.pos - b.pos || b.length - a.length);
 
-    if (validFlags.length === 0) return <span>{text}</span>;
+    const uniqueFlags = validFlags.filter((rf, index, items) =>
+      items.findIndex((item) => item.quote_from_message.trim().toLowerCase() === rf.quote_from_message.trim().toLowerCase()
+        && item.flag.trim().toLowerCase() === rf.flag.trim().toLowerCase()) === index
+    );
 
-    for (const vf of validFlags) {
+    if (uniqueFlags.length === 0) return <span>{text}</span>;
+
+    for (const vf of uniqueFlags) {
+      if (vf.pos < currentIdx) continue;
       if (vf.pos > currentIdx) {
         segments.push({ text: text.substring(currentIdx, vf.pos) });
       }
@@ -324,6 +397,16 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
             </div>
           </div>
 
+          {decodedQrUrl && (
+            <div className="p-4 rounded-2xl bg-[#F5F3FF] border border-[#DDD6FE] space-y-3 text-left rtl:text-right" role="status">
+              <div className="text-xs font-semibold text-[#4B445B]">{t.qrDetected}</div>
+              <code className="block rounded-xl bg-white border border-[#E8E2EE] p-3 text-xs sm:text-sm text-[#161824] break-all text-left" dir="ltr">{decodedQrUrl}</code>
+              <button type="button" onClick={() => void handleRunAnalysis(decodedQrUrl, null)} disabled={isAnalyzing} className="px-4 py-2.5 rounded-xl bg-[#181829] text-white text-xs font-bold disabled:opacity-50">
+                {isAnalyzing ? t.analyzing : t.analyzeQrLink}
+              </button>
+            </div>
+          )}
+
           {/* Or Paste Raw Text */}
           <div className="space-y-2 text-left rtl:text-right">
             <div className="flex items-center justify-between text-xs font-semibold text-[#645D73]">
@@ -339,7 +422,7 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
             </div>
             <textarea
               value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
+              onChange={(e) => { setInputText(e.target.value); setDecodedQrUrl(null); }}
               placeholder={t.pastePlaceholder}
               rows={4}
               className="w-full rounded-2xl p-4 text-sm sm:text-base border border-[#DDD6EE] bg-[#FAF8FF] focus:bg-white focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/20 outline-none transition-all placeholder:text-[#867F95] resize-y text-left rtl:text-right"
@@ -388,6 +471,20 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
                 </>
               )}
             </button>
+          </div>
+
+          <div className="pt-6 border-t border-[#E8E2EE] space-y-3">
+            <h3 className="text-xs font-semibold text-[#867F95]">{t.qrDemoTitle}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onClick={() => void handleDemoQr(goodQrImageRef.current)} disabled={isAnalyzing} className="flex items-center gap-3 rounded-2xl border border-[#DDD6EE] bg-[#FAF8FF] p-3 text-left rtl:text-right text-xs font-semibold text-[#161824] hover:border-[#7C3AED] disabled:opacity-50">
+                <img ref={goodQrImageRef} src="/demo-qr-good.png" alt={t.qrGood} className="h-20 w-20 rounded-lg bg-white object-contain" />
+                <span>{t.qrGood}</span>
+              </button>
+              <button type="button" onClick={() => void handleDemoQr(suspiciousQrImageRef.current)} disabled={isAnalyzing} className="flex items-center gap-3 rounded-2xl border border-[#DDD6EE] bg-[#FAF8FF] p-3 text-left rtl:text-right text-xs font-semibold text-[#161824] hover:border-[#C0392B] disabled:opacity-50">
+                <img ref={suspiciousQrImageRef} src="/demo-qr-suspicious.png" alt={t.qrSuspicious} className="h-20 w-20 rounded-lg bg-white object-contain" />
+                <span>{t.qrSuspicious}</span>
+              </button>
+            </div>
           </div>
 
           {/* Quick Sample Test Chips */}
@@ -481,7 +578,7 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
                     {t.eyebrow}
                   </span>
                   <h2 className="font-serif-headline text-3xl sm:text-4xl font-bold tracking-tight">
-                    {lastResult.verdict === 'scam'
+                    {lastResult.known_link_no_signal ? t.knownLinkNoSignal : lastResult.verdict === 'scam'
                       ? t.scamVerdict
                       : lastResult.verdict === 'suspicious'
                       ? t.suspiciousVerdict
@@ -491,6 +588,9 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
               </div>
 
               {/* Confidence & Badges */}
+              {lastResult.is_basic_check ? (
+                <div className="text-xs font-bold uppercase tracking-wide">{t.aiUnavailable}</div>
+              ) : (
               <div className="text-right rtl:text-left sm:self-center">
                 <div className="text-xs font-semibold uppercase tracking-wide opacity-75">
                   {t.confidence}
@@ -499,6 +599,7 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
                   {Math.round(lastResult.confidence * 100)}%
                 </div>
               </div>
+              )}
             </div>
 
             {/* Explanation text */}

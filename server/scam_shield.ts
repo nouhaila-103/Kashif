@@ -15,6 +15,46 @@ function localized(lang: 'fr' | 'ar' | 'en', fr: string, ar: string, en: string)
   return lang === 'ar' ? ar : lang === 'en' ? en : fr;
 }
 
+
+function inspectUrl(text: string, lang: 'fr' | 'ar' | 'en') {
+  const match = text.match(/(?:https?:\/\/|www\.)[^\s<>"']+/i);
+  if (!match) return { knownIamLink: false, highRisk: false, flags: [] as RedFlag[] };
+  const rawUrl = match[0].replace(/[),.;!?]+$/, '');
+  let parsed: URL;
+  try { parsed = new URL(rawUrl.startsWith('www.') ? 'https://' + rawUrl : rawUrl); }
+  catch { return { knownIamLink: false, highRisk: false, flags: [] as RedFlag[] }; }
+  const hostname = parsed.hostname.toLowerCase().replace(/\.$/, '');
+  const exactIam = hostname === 'iam.ma' || hostname === 'www.iam.ma';
+  const urlLower = rawUrl.toLowerCase();
+  const urlOnly = text.trim().replace(/[),.;!?]+$/, '') === rawUrl;
+  const flags: RedFlag[] = [];
+  const add = (flag: string, quote: string) => flags.push({ flag, quote_from_message: quote });
+  const isHttp = parsed.protocol === 'http:';
+  const imitatesIam = hostname.includes('iam') && !exactIam;
+  const trapMatch = urlLower.match(/(?:cadeau|cadeaux|gratuit|free|gift|bonus)/i);
+  const loginMatch = rawUrl.match(/\/(?:login|connexion|signin|sign-in)(?:[/?#]|$)/i);
+  if (isHttp) add(
+    localized(lang, 'Lien non chiffr\u00e9 utilisant HTTP', '\u0631\u0627\u0628\u0637 \u063a\u064a\u0631 \u0645\u0634\u0641\u0631 \u064a\u0633\u062a\u062e\u062f\u0645 HTTP', 'Unencrypted link using HTTP'),
+    rawUrl.slice(0, rawUrl.indexOf('//') + 2));
+  if (imitatesIam) add(
+    localized(lang, 'Le domaine imite la marque IAM sans \u00eatre son domaine officiel', '\u0627\u0644\u0646\u0637\u0627\u0642 \u064a\u0646\u062a\u062d\u0644 \u0639\u0644\u0627\u0645\u0629 IAM \u0648\u0644\u064a\u0633 \u0646\u0637\u0627\u0642\u0647\u0627 \u0627\u0644\u0631\u0633\u0645\u064a', 'The domain imitates IAM but is not its official domain'), hostname);
+  if (trapMatch) add(
+    localized(lang, 'Le lien contient des mots pi\u00e8ges li\u00e9s \u00e0 un cadeau gratuit', '\u064a\u062d\u062a\u0648\u064a \u0627\u0644\u0631\u0627\u0628\u0637 \u0639\u0644\u0649 \u0643\u0644\u0645\u0627\u062a \u0627\u0633\u062a\u062f\u0631\u0627\u062c \u062a\u0631\u062a\u0628\u0637 \u0628\u0647\u062f\u064a\u0629 \u0645\u062c\u0627\u0646\u064a\u0629', 'The link contains giveaway bait words'), trapMatch[0]);
+  if (loginMatch) add(
+    localized(lang, 'Le lien m\u00e8ne \u00e0 une page de connexion', '\u064a\u0624\u062f\u064a \u0627\u0644\u0631\u0627\u0628\u0637 \u0625\u0644\u0649 \u0635\u0641\u062d\u0629 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644', 'The link leads to a login page'), loginMatch[0]);
+  const knownIamLink = urlOnly && exactIam && parsed.protocol === 'https:' && flags.length === 0;
+  const highRisk = (imitatesIam && (!!trapMatch || !!loginMatch)) || (isHttp && !!trapMatch && !!loginMatch);
+  return { knownIamLink, highRisk, flags };
+}
+
+function findOriginalQuote(text: string, candidates: string[]): string {
+  for (const candidate of candidates) {
+    const index = text.toLowerCase().indexOf(candidate.toLowerCase());
+    if (index >= 0) return text.slice(index, index + candidate.length);
+  }
+  return text.match(/(?:https?:\/\/|www\.)\S+/i)?.[0] ?? '';
+}
+
 interface ScamPattern {
   id: string;
   name: string;
@@ -178,7 +218,8 @@ Write every user-facing result entirely in ${langName}, regardless of the langua
 STRICT VERDICT RULES:
 - "scam": High likelihood of deception, fraud, theft, phishing, or social engineering.
 - "suspicious": Contains unverified links, urgency, unusual requests, or vague pretexts requiring caution.
-- "safe": Normal, benign communication. "safe" requires ALL of: no request for money/code/personal data/click, no suspicious pattern match, and no artificial urgency.
+- "safe": Normal, benign communication, and requires positive evidence of legitimacy. For any URL, never call it safe only because HTTPS is used or no risk pattern was found. A URL may be safe only when there is concrete positive evidence that its exact domain belongs to a recognized official organization; otherwise mark it suspicious.
+- Never open, visit, browse, resolve, fetch, or otherwise access any analyzed URL. Evaluate URL text only.
 
 FEW-SHOT EXAMPLES:
 1. "مبروك ربحتي 10000 درهم. عطينا الكود باش نصيفطوها ليك" -> verdict: "scam", red_flags: [{"flag": "Prize lure combined with request for SMS confirmation code", "quote_from_message": "عطينا الكود"}]
@@ -198,6 +239,8 @@ Return ONLY valid JSON matching this schema:
   "confidence": number between 0.00 and 1.00 (evaluate objectively, do NOT give static or round numbers),
   "confidence_reason": "string in ${langName} explaining how confidence was computed",
   "matched_patterns": ["string ids of matched patterns, or empty"],
+  "link_legitimacy_verified": boolean,
+  "link_legitimacy_evidence": "string in ${langName} with concrete positive evidence, or empty",
   "red_flags": [
     {
       "flag": "string in ${langName} describing the red flag",
@@ -276,19 +319,50 @@ Return ONLY valid JSON matching this schema:
     // Basic check when AI is unavailable
     llmVerdict = guardrailResult.verdict;
     confidence = guardrailResult.forced ? 0.92 : guardrailResult.verdict === 'safe' ? 0.6 : 0.78;
-    confidenceReason = 'Basic check — AI unavailable. Result calculated solely via deterministic security guardrail rules.';
-    explanation =
-      guardrailResult.verdict === 'scam'
-        ? 'Ce message correspond aux signatures d’attaques connues par ingénierie sociale (demande de code, faux frais ou appât de gain).'
-        : guardrailResult.verdict === 'suspicious'
-        ? 'Ce message contient des éléments nécessitant une vigilance accrue (liens courts ou formulation pressante).'
-        : 'Aucun motif suspect flagrant n’a été relevé par le filtre de base. Restez toutefois vigilant.';
+    confidenceReason = localized(userLanguage, 'Vérification de base : IA indisponible. Résultat calculé avec les règles de sécurité.', 'فحص أساسي: الذكاء الاصطناعي غير متاح. تم احتساب النتيجة بقواعد الأمان.', 'Basic check: AI unavailable. Result calculated using security rules.');
+    explanation = guardrailResult.verdict === 'scam'
+      ? localized(userLanguage, 'Ce message présente des signes connus d’ingénierie sociale, comme une demande de code ou de faux frais.', 'تظهر في هذه الرسالة مؤشرات معروفة للاحتيال مثل طلب رمز أو رسوم وهمية.', 'This message shows known signs of social engineering, such as a code request or fake fee.')
+      : guardrailResult.verdict === 'suspicious'
+      ? localized(userLanguage, 'Ce message contient des signes qui appellent à la prudence, comme un lien non vérifié ou une formulation pressante.', 'تحتوي هذه الرسالة على مؤشرات تستدعي الحذر، مثل رابط غير متحقق أو صياغة مستعجلة.', 'This message contains signs that call for caution, such as an unverified link or urgent wording.')
+      : localized(userLanguage, 'Le filtre de base n’a relevé aucun signe suspect évident. Cela ne suffit pas à confirmer un lien.', 'لم يرصد الفحص الأساسي مؤشرات واضحة للاشتباه. ولا يكفي ذلك لتأكيد موثوقية الرابط.', 'The basic filter found no clear warning signs. That alone does not verify a link.');
     whatToDo = [
-      'Ne communiquez jamais aucun code reçu par SMS, mot de passe ou identifiant bancaire.',
-      'Ne cliquez sur aucun lien raccourci ou suspect dans ce message.',
-      'En cas de doute sur un organisme officiel, contactez son service client par un numéro vérifié.',
+      localized(userLanguage, 'Ne partagez jamais un code SMS, un mot de passe ou des identifiants bancaires.', 'لا تشارك رمزا تلقيته عبر الرسائل أو كلمة مرور أو بياناتك المصرفية.', 'Never share an SMS code, password, or banking credentials.'),
+      localized(userLanguage, 'Ne cliquez pas sur un lien raccourci ou suspect.', 'لا تنقر على رابط مختصر أو مشبوه.', 'Do not click shortened or suspicious links.'),
+      localized(userLanguage, 'Vérifiez l’adresse depuis le site ou l’application officielle.', 'تحقق من العنوان عبر الموقع أو التطبيق الرسمي.', 'Verify the address through the official site or app.'),
     ];
-    reportTo = ['DGSN Brigade Anti-Cybercriminalité', 'Centre d’assistance client de votre opérateur ou banque'];
+    reportTo = [
+      localized(userLanguage, 'Brigade de lutte contre la cybercriminalité de la DGSN', 'فرقة مكافحة الجرائم الإلكترونية التابعة للأمن الوطني', 'DGSN Cybercrime Unit'),
+      localized(userLanguage, 'Service client vérifié de votre opérateur ou de votre banque', 'خدمة العملاء الموثوقة لدى شركة الاتصالات أو البنك', 'Verified customer service of your carrier or bank'),
+    ];
+  }
+
+  const urlAssessment = inspectUrl(workingText, userLanguage);
+  const hasAnalyzedUrl = /(?:https?:\/\/|www\.)\S+/i.test(workingText);
+  const hasPositiveLinkEvidence = llmResult?.link_legitimacy_verified === true
+    && typeof llmResult?.link_legitimacy_evidence === 'string'
+    && llmResult.link_legitimacy_evidence.trim().length >= 12;
+  let knownLinkNoSignal = false;
+  if (urlAssessment.highRisk) {
+    llmVerdict = 'scam';
+    confidence = 0.99;
+    redFlags.push(...urlAssessment.flags);
+    explanation = localized(userLanguage, 'Ce lien pr\u00e9sente plusieurs signaux de risque \u00e9lev\u00e9s : domaine imitant une marque, mots de cadeau et page de connexion. Ne l\u2019ouvrez pas et ne saisissez aucune information.', '\u064a\u062a\u0636\u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0639\u062f\u0629 \u0625\u0634\u0627\u0631\u0627\u062a \u062e\u0637\u0631 \u0645\u0631\u062a\u0641\u0639\u0629: \u0646\u0637\u0627\u0642 \u064a\u0646\u062a\u062d\u0644 \u0639\u0644\u0627\u0645\u0629\u060c \u0643\u0644\u0645\u0627\u062a \u0647\u062f\u064a\u0629 \u0648\u0635\u0641\u062d\u0629 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644. \u0644\u0627 \u062a\u0641\u062a\u062d\u0647 \u0648\u0644\u0627 \u062a\u062f\u062e\u0644 \u0623\u064a \u0645\u0639\u0644\u0648\u0645\u0627\u062a.', 'This link has several high-risk signals: an impersonating domain, giveaway bait words, and a login page. Do not open it or enter any information.');
+    whatToDo = [localized(userLanguage, 'Ne visitez pas ce lien et ne saisissez aucun identifiant.', '\u0644\u0627 \u062a\u0632\u0631 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0648\u0644\u0627 \u062a\u062f\u062e\u0644 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u062f\u062e\u0648\u0644.', 'Do not visit this link or enter credentials.'), localized(userLanguage, 'Signalez le QR code ou le message qui le contient.', '\u0623\u0628\u0644\u063a \u0639\u0646 \u0631\u0645\u0632 QR \u0623\u0648 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u062a\u064a \u062a\u062d\u062a\u0648\u064a\u0647.', 'Report the QR code or the message containing it.')];
+  } else if (urlAssessment.knownIamLink) {
+    knownLinkNoSignal = true;
+    llmVerdict = 'safe';
+    redFlags = [];
+    explanation = localized(userLanguage, 'Aucun signal connu d\u00e9tect\u00e9 sur le domaine exact www.iam.ma. Cela ne garantit pas l\u2019absence de risque.', '\u0644\u0645 \u064a\u064f\u0643\u062a\u0634\u0641 \u0623\u064a \u0625\u0634\u0627\u0631\u0629 \u0645\u0639\u0631\u0648\u0641\u0629 \u0641\u064a \u0627\u0644\u0646\u0637\u0627\u0642 \u0627\u0644\u062f\u0642\u064a\u0642 www.iam.ma. \u0648\u0644\u0627 \u064a\u0636\u0645\u0646 \u0630\u0644\u0643 \u063a\u064a\u0627\u0628 \u0627\u0644\u0645\u062e\u0627\u0637\u0631.', 'No known signal was detected on the exact www.iam.ma domain. This does not guarantee the absence of risk.');
+    whatToDo = [localized(userLanguage, 'V\u00e9rifiez l\u2019adresse avant de communiquer des informations personnelles.', '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0642\u0628\u0644 \u0645\u0634\u0627\u0631\u0643\u0629 \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629.', 'Verify the address before sharing personal information.')];
+  } else if (hasAnalyzedUrl && llmVerdict === 'safe' && !hasPositiveLinkEvidence) {
+    llmVerdict = 'suspicious';
+    confidence = Math.max(confidence, 0.65);
+    confidenceReason = localized(userLanguage, 'Le lien n\u0027a pas pu \u00eatre confirm\u00e9 \u00e0 partir des \u00e9l\u00e9ments disponibles.', '\u0644\u0645 \u064a\u062a\u0633\u0646 \u062a\u0623\u0643\u064a\u062f \u0645\u0648\u062b\u0648\u0642\u064a\u0629 \u0627\u0644\u0631\u0627\u0628\u0637 \u0645\u0646 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0644\u0645\u062a\u0627\u062d\u0629.', 'The link could not be verified from the available information.');
+    explanation = localized(userLanguage, 'Aucun signal \u00e9vident n\u0027a \u00e9t\u00e9 trouv\u00e9, mais cela ne confirme pas la l\u00e9gitimit\u00e9 du lien. V\u00e9rifiez le domaine depuis une source officielle avant de l\u0027utiliser.', '\u0644\u0645 \u062a\u0638\u0647\u0631 \u0645\u0624\u0634\u0631\u0627\u062a \u062a\u062d\u0630\u064a\u0631 \u0648\u0627\u0636\u062d\u0629\u060c \u0644\u0643\u0646 \u0630\u0644\u0643 \u0644\u0627 \u064a\u062b\u0628\u062a \u0645\u0648\u062b\u0648\u0642\u064a\u0629 \u0627\u0644\u0631\u0627\u0628\u0637. \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0646\u0637\u0627\u0642 \u0639\u0628\u0631 \u0645\u0635\u062f\u0631 \u0631\u0633\u0645\u064a \u0642\u0628\u0644 \u0627\u0633\u062a\u062e\u062f\u0627\u0645\u0647.', 'No clear warning signs were found, but the link\u0027s legitimacy is not established. Verify the domain through an official source before using it.');
+    whatToDo = [
+      localized(userLanguage, 'Ne saisissez aucune donn\u00e9e personnelle via ce lien tant que son domaine n\u0027est pas confirm\u00e9.', '\u0644\u0627 \u062a\u064f\u062f\u062e\u0644 \u0623\u064a \u0628\u064a\u0627\u0646\u0627\u062a \u0634\u062e\u0635\u064a\u0629 \u0639\u0628\u0631 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637 \u0642\u0628\u0644 \u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0646\u0637\u0627\u0642\u0647.', 'Do not enter personal information through this link until its domain is verified.'),
+      localized(userLanguage, 'V\u00e9rifiez l\u0027adresse en passant par le site ou l\u0027application officielle, sans utiliser ce QR code.', '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0639\u0628\u0631 \u0627\u0644\u0645\u0648\u0642\u0639 \u0623\u0648 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0627\u0644\u0631\u0633\u0645\u064a \u062f\u0648\u0646 \u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0631\u0645\u0632 QR \u0647\u0630\u0627.', 'Verify the address through the official site or app without using this QR code.'),
+    ];
   }
 
   // Combine red flags if guardrail found specific keywords not listed in LLM red flags
@@ -296,7 +370,7 @@ Return ONLY valid JSON matching this schema:
     for (const rule of guardrailResult.triggered_rules) {
       redFlags.push({
         flag: localized(userLanguage, 'Règle de sécurité déclenchée : vérifiez les demandes ou liens suspects.', 'تم تفعيل قاعدة أمان: تحقق من الطلبات أو الروابط المشبوهة.', 'Security rule triggered: check suspicious requests or links.'),
-        quote_from_message: guardrailResult.matched_keywords.slice(0, 3).join(', ') || 'Triggered security rule',
+        quote_from_message: findOriginalQuote(workingText, guardrailResult.matched_keywords.slice(0, 3)),
       });
     }
   }
@@ -311,7 +385,7 @@ Return ONLY valid JSON matching this schema:
   }
 
   // Mask PII in returned quotes and explanations
-  const sanitizedRedFlags = redFlags.map((rf) => ({
+  const sanitizedRedFlags = Array.from(new Map(redFlags.map((rf) => [rf.quote_from_message.trim().toLowerCase() || rf.flag.trim().toLowerCase(), rf])).values()).map((rf) => ({
     flag: rf.flag,
     quote_from_message: maskPII(rf.quote_from_message),
   }));
@@ -324,6 +398,7 @@ Return ONLY valid JSON matching this schema:
     guardrail_verdict: guardrailResult.verdict,
     guardrail_escalated: escalated,
     confidence: Math.round(finalConfidence * 100) / 100,
+    known_link_no_signal: knownLinkNoSignal,
     confidence_reason: confidenceReason,
     matched_patterns: matchedPatterns,
     red_flags: sanitizedRedFlags,

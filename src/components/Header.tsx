@@ -22,14 +22,24 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="w-full border-b border-[#E8E2EE] bg-[#FAF8F5]/90 backdrop-blur-md sticky top-0 z-40 shadow-[0_2px_12px_-4px_rgba(99,102,241,0.04)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-24 flex items-center justify-between gap-4 sm:gap-6">
-        {/* Logo and Tagline */}
-        <div className="flex items-center shrink-0 min-w-0">
-          <img src="/logo-full.png" alt="Kashif" className="hidden sm:block h-[76px] w-[82px] object-contain" />
-          <img src="/logo-icon.png" alt="Kashif" className="sm:hidden h-12 w-12 object-contain" />
-          <p className="hidden sm:block ms-3 text-xs text-[#6B647B] font-medium tracking-tight">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-24 sm:h-24 py-2 sm:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-6">
+                {/* Logo and Tagline */}
+        <div className="hidden sm:flex items-center gap-3 shrink-0">
+          <img src="/logo-full.png" alt="Kashif" className="h-[76px] w-[82px] object-contain" />
+          <p className="text-xs text-[#6B647B] font-medium tracking-tight">
             {t.appSubtitle}
           </p>
+        </div>
+        <div className="sm:hidden flex-[1_1_190px] min-w-0 flex items-center gap-2">
+          <img src="/logo-icon.png" alt="Kashif" className="h-[52px] w-[52px] shrink-0 rounded-xl bg-white object-contain" />
+          <div className="min-w-0 flex-1">
+            <div className="font-serif-headline text-base font-bold tracking-tight text-[#161824] whitespace-nowrap">
+              Kashif <span className="font-arabic font-semibold text-[#6D28D9]" lang="ar" dir="rtl">&#1603;&#1575;&#1588;&#1601;</span>
+            </div>
+            <p className="text-[10px] text-[#6B647B] font-medium leading-tight whitespace-normal break-words">
+              {t.appSubtitle}
+            </p>
+          </div>
         </div>
 
         {/* Elevated Tactile Navigation Pill (smooth sliding indicator & minimal cyber icons) */}
@@ -92,7 +102,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right side: Secondary Subordinate Controls (Language Picker & Delete Session) */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="ms-auto flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Language Toggle Pill */}
           <div className="flex items-center p-0.5 bg-[#EDE8F7]/80 rounded-xl text-xs font-medium text-[#5B546A] border border-[#DDD6EE]">
             {(['fr', 'ar', 'en'] as Language[]).map((l) => (

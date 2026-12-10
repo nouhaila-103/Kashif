@@ -113,7 +113,6 @@ export interface Translations {
   };
   ownership: {
     title: string;
-    expl: string;
     emailLabel: string;
     usernameLabel: string;
     otpBtn: string;
@@ -144,9 +143,7 @@ export interface Translations {
     captionsProcessed: string;
     archiveLabel: string;
     auditLatency: string;
-    verifiedOwner: string;
     exifTitle: string;
-    gdprNotice: string;
     findingsTitle: string;
     weightedBySeverity: string;
     sourceLabel: string;
@@ -163,6 +160,7 @@ export interface Translations {
     simulationTitle: string;
     simulationSub: string;
     simulationBtn: string;
+    simulationError: string;
     simulatingBtn: string;
     simulationBadge: string;
     vectorLabel: string;
@@ -205,8 +203,16 @@ export interface Translations {
     suspiciousVerdict: string;
     scamVerdict: string;
     confidence: string;
+    aiUnavailable: string;
+    knownLinkNoSignal: string;
     guardrailBadge: string;
     personalizationRiskBadge: string;
+    qrDemoTitle: string;
+    qrGood: string;
+    qrSuspicious: string;
+    qrDetected: string;
+    analyzeQrLink: string;
+    qrDecodeFailed: string;
   };
   benchmarks: {
     eyebrow: string;
@@ -404,9 +410,7 @@ const rawTranslations: Record<Language, Translations> = {
       captionsProcessed: 'Captures traitées :',
       archiveLabel: 'Archive officielle :',
       auditLatency: 'Audit neuronal :',
-      verifiedOwner: '✓ Propriétaire vérifié',
       exifTitle: 'Métadonnées EXIF & RGPD :',
-      gdprNotice: 'Conforme CNDP / RGPD',
       findingsTitle: 'Indices & Fuites identifiés',
       weightedBySeverity: 'Pondération par gravité',
       sourceLabel: 'Source :',
@@ -423,6 +427,7 @@ const rawTranslations: Record<Language, Translations> = {
       simulationTitle: 'Simulation d’attaque défensive (Spear-Phishing éducatif)',
       simulationSub: 'Génère le message exact qu’un escroc pourrait vous envoyer en exploitant uniquement vos données trouvées ci-dessus.',
       simulationBtn: 'Générer la simulation',
+      simulationError: 'La simulation IA est indisponible. R\u00e9essayez plus tard.',
       simulatingBtn: 'Génération...',
       simulationBadge: 'SIMULATION DÉFENSIVE : Conçue pour anticiper les pièges.',
       vectorLabel: 'Vecteur :',
@@ -465,8 +470,16 @@ const rawTranslations: Record<Language, Translations> = {
       suspiciousVerdict: 'Suspect — Prudence',
       scamVerdict: 'Arnaque confirmée',
       confidence: 'Indice de confiance',
+      aiUnavailable: 'IA indisponible',
+      knownLinkNoSignal: 'Aucun signal connu d\u00e9tect\u00e9',
       guardrailBadge: 'Vérifié par garde-fou déterministe',
       personalizationRiskBadge: 'Risque de ciblage personnalisé détecté',
+      qrDemoTitle: 'Essayer avec un QR code',
+      qrGood: 'QR de d\u00e9mo - bon lien',
+      qrSuspicious: 'QR de d\u00e9mo - lien suspect',
+      qrDetected: 'Lien d\u00e9cod\u00e9 depuis le QR code',
+      analyzeQrLink: 'Analyser ce lien',
+      qrDecodeFailed: 'Impossible de d\u00e9coder le QR code. Essayez une image plus nette.',
     },
     benchmarks: {
       eyebrow: 'ÉVALUATION & VALIDATION',
@@ -615,7 +628,6 @@ const rawTranslations: Record<Language, Translations> = {
     },
     ownership: {
       title: 'التحقق من ملكية الحساب ومنع إساءة الاستخدام',
-      expl: 'إثبات تحكمك بالبريد الإلكتروني يمنحك حق فحص الحساب — نفس نموذج الأمان المتبع في استرجاع الحسابات. لا نخزن أي بيانات.',
       emailLabel: 'بريدك الإلكتروني',
       usernameLabel: 'اسم مستخدم الحساب',
       otpBtn: 'رمز OTP',
@@ -646,9 +658,7 @@ const rawTranslations: Record<Language, Translations> = {
       captionsProcessed: 'اللقطات المعالجة :',
       archiveLabel: 'الأرشيف الرسمي :',
       auditLatency: 'زمن الفحص العصبي :',
-      verifiedOwner: '✓ مالك مؤكد',
       exifTitle: 'بيانات EXIF والخصوصية :',
-      gdprNotice: 'متوافق مع حماية المعطيات CNDP',
       findingsTitle: 'الأدلة والتسريبات المكتشفة',
       weightedBySeverity: 'مرتبة حسب درجة الخطورة',
       sourceLabel: 'المصدر :',
@@ -665,6 +675,7 @@ const rawTranslations: Record<Language, Translations> = {
       simulationTitle: 'محاكاة هجوم دفاعي (تصيد موجه تعليمي)',
       simulationSub: 'يولد الرسالة الدقيقة التي قد يرسلها محتال باستغلال معطياتك المكشوفة أعلاه فقط.',
       simulationBtn: 'توليد المحاكاة الدفاعية',
+      simulationError: '\u0645\u062d\u0627\u0643\u0627\u0629 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629. \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u0627\u064b.',
       simulatingBtn: 'جاري التوليد...',
       simulationBadge: 'محاكاة دفاعية تعليمية: هدفها توضيح كيف يستغل المهاجم معلوماتك لتفادي الفخ.',
       vectorLabel: 'المسار :',
@@ -707,8 +718,16 @@ const rawTranslations: Record<Language, Translations> = {
       suspiciousVerdict: 'مريبة — توخ الحذر',
       scamVerdict: 'احتيال مؤكد',
       confidence: 'نسبة التأكيد',
+      aiUnavailable: '\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d',
+      knownLinkNoSignal: '\u0644\u0645 \u064a\u064f\u0643\u062a\u0634\u0641 \u0623\u064a \u0625\u0634\u0627\u0631\u0629 \u0645\u0639\u0631\u0648\u0641\u0629',
       guardrailBadge: 'مؤكد بقواعد الأمان الحتمية',
       personalizationRiskBadge: 'تم رصد استهداف مخصص لمعلوماتك',
+      qrDemoTitle: '\u062c\u0631\u0628 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0631\u0645\u0632 QR',
+      qrGood: '\u0631\u0645\u0632 \u062a\u062c\u0631\u064a\u0628\u064a - \u0631\u0627\u0628\u0637 \u062c\u064a\u062f',
+      qrSuspicious: '\u0631\u0645\u0632 \u062a\u062c\u0631\u064a\u0628\u064a - \u0631\u0627\u0628\u0637 \u0645\u0634\u0628\u0648\u0647',
+      qrDetected: '\u0627\u0644\u0631\u0627\u0628\u0637 \u0627\u0644\u0645\u0641\u0643\u0648\u0643 \u0645\u0646 \u0631\u0645\u0632 QR',
+      analyzeQrLink: '\u062d\u0644\u0644 \u0647\u0630\u0627 \u0627\u0644\u0631\u0627\u0628\u0637',
+      qrDecodeFailed: '\u062a\u0639\u0630\u0631 \u0641\u0643 \u0631\u0645\u0632 QR. \u062c\u0631\u0628 \u0635\u0648\u0631\u0629 \u0623\u0648\u0636\u062d.',
     },
     benchmarks: {
       eyebrow: 'التقييم والتحقق',
@@ -822,7 +841,7 @@ const rawTranslations: Record<Language, Translations> = {
     },
     exportGuide: {
       title: 'How to download your official data export (Exact menu path)',
-      subtitle: 'Zero passwords requested by Kashif. You download your own archive directly from the official platform.',
+      subtitle: 'You download your own archive directly from the official platform.',
       tabs: {
         instagram: 'Instagram',
         facebook: 'Facebook',
@@ -887,9 +906,7 @@ const rawTranslations: Record<Language, Translations> = {
       captionsProcessed: 'Captures processed:',
       archiveLabel: 'Official archive:',
       auditLatency: 'Neural audit time:',
-      verifiedOwner: '✓ Verified owner',
       exifTitle: 'EXIF Metadata & Privacy:',
-      gdprNotice: 'CNDP / GDPR Compliant',
       findingsTitle: 'Identified Clues & Leakages',
       weightedBySeverity: 'Weighted by severity',
       sourceLabel: 'Source:',
@@ -906,6 +923,7 @@ const rawTranslations: Record<Language, Translations> = {
       simulationTitle: 'Defensive Attack Simulation (Educational Spear-Phishing)',
       simulationSub: 'Generates the exact tailored message a scammer could craft by weaponizing only your discovered public data above.',
       simulationBtn: 'Generate Simulation',
+      simulationError: 'AI simulation is unavailable. Please try again later.',
       simulatingBtn: 'Generating...',
       simulationBadge: 'DEFENSIVE SIMULATION: Crafted exclusively to illustrate exploitation patterns.',
       vectorLabel: 'Vector:',
@@ -948,8 +966,16 @@ const rawTranslations: Record<Language, Translations> = {
       suspiciousVerdict: 'Suspicious — Caution',
       scamVerdict: 'Confirmed Scam',
       confidence: 'Confidence Score',
+      aiUnavailable: 'AI unavailable',
+      knownLinkNoSignal: 'No known signal detected',
       guardrailBadge: 'Enforced by Deterministic Guardrail',
       personalizationRiskBadge: 'Personalized Spear-Phishing Risk Detected',
+      qrDemoTitle: 'Try a QR code',
+      qrGood: 'Good QR link',
+      qrSuspicious: 'Suspicious QR link',
+      qrDetected: 'Link decoded from QR code',
+      analyzeQrLink: 'Analyze this link',
+      qrDecodeFailed: 'Could not decode this QR code. Try a clearer image.',
     },
     benchmarks: {
       eyebrow: 'BENCHMARK & VALIDATION',
