@@ -13,13 +13,6 @@ export interface Translations {
     purgeBtn: string;
     purgeSuccess: string;
   };
-  footer: {
-    poweredBy: string;
-    stackDesc: string;
-    autoFallback: string;
-    zeroPersistence: string;
-    reliabilityLink: string;
-  };
   hero: {
     eyebrow: string;
     headlinePrefix: string;
@@ -280,13 +273,6 @@ const rawTranslations: Record<Language, Translations> = {
       purgeBtn: 'Purger la session',
       purgeSuccess: 'Session effacée : toutes les données en mémoire ont été purgées.',
     },
-    footer: {
-      poweredBy: 'Analyse propulsée par',
-      stackDesc: 'Architecture hybride multi-modèles Kashif (OpenAI · Gemini · Groq · Brev) avec garde-fous stricts',
-      autoFallback: 'auto-fallback',
-      zeroPersistence: 'Zéro persistance en mémoire · L’IA conseille, vous décidez',
-      reliabilityLink: "Voir les résultats de fiabilité et l'architecture technique →",
-    },
     hero: {
       eyebrow: 'AUDIT DE VIE PRIVÉE',
       headlinePrefix: 'Découvrez ce qu’un',
@@ -299,8 +285,8 @@ const rawTranslations: Record<Language, Translations> = {
       stat2Label: 'Audit en mémoire volatile',
       stat3Value: '0',
       stat3Label: 'Mot de passe requis',
-      scamShieldSwitchPrompt: 'Vous suspectez plutôt un SMS ou un message direct ?',
-      scamShieldSwitchSub: 'Basculez vers Scam Shield pour auditer un texto, lien de livraison ou faux OTP.',
+      scamShieldSwitchPrompt: 'Un SMS, un message ou un QR code suspect ?',
+      scamShieldSwitchSub: 'Basculez vers Scam Shield pour v\u00e9rifier un texto, un lien de livraison, un faux OTP ou un QR code.',
       previewCaption: 'Aperçu — exemple de résultat',
       howItWorksEyebrow: 'COMMENT ÇA MARCHE',
       howItWorksSub: 'Aperçu en direct du processus d’audit',
@@ -528,13 +514,6 @@ const rawTranslations: Record<Language, Translations> = {
       purgeBtn: 'مسح الجلسة',
       purgeSuccess: 'تم مسح الجلسة: تم تفريغ كافة البيانات من الذاكرة فوراً.',
     },
-    footer: {
-      poweredBy: 'التحليل مدعوم بواسطة',
-      stackDesc: 'بنية كاشف الهجينة متعددة النماذج (OpenAI · Gemini · Groq · Brev) مع حواجز أمان صارمة',
-      autoFallback: 'تحويل تلقائي',
-      zeroPersistence: 'لا تخزين في الذاكرة الدائمة · الذكاء الاصطناعي يوجه وأنت تقرر',
-      reliabilityLink: 'عرض نتائج اختبارات الموثوقية والهندسة التقنية ←',
-    },
     hero: {
       eyebrow: 'تدقيق الخصوصية والبصمة',
       headlinePrefix: 'اكتشف ما يمكن',
@@ -547,8 +526,8 @@ const rawTranslations: Record<Language, Translations> = {
       stat2Label: 'فحص فوري في الذاكرة المؤقتة',
       stat3Value: '0',
       stat3Label: 'لا نطلب أي كلمة سر مطلقا',
-      scamShieldSwitchPrompt: 'هل تشك في رسالة نصية أو رسالة مباشرة بدلاً من ذلك؟',
-      scamShieldSwitchSub: 'انتقل إلى درع الاحتيال لفحص رسالة SMS أو رابط توصيل أو رمز بنكي مشبوه.',
+      scamShieldSwitchPrompt: '\u0647\u0644 \u0644\u062f\u064a\u0643 \u0631\u0633\u0627\u0644\u0629 \u0646\u0635\u064a\u0629 \u0623\u0648 \u0631\u0633\u0627\u0644\u0629 \u0623\u0648 \u0631\u0645\u0632 QR \u0645\u0634\u0628\u0648\u0647\u061f',
+      scamShieldSwitchSub: '\u0627\u0646\u062a\u0642\u0644 \u0625\u0644\u0649 \u062f\u0631\u0639 \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0644 \u0644\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0631\u0633\u0627\u0644\u0629 \u0646\u0635\u064a\u0629 \u0623\u0648 \u0631\u0627\u0628\u0637 \u062a\u0648\u0635\u064a\u0644 \u0623\u0648 \u0631\u0645\u0632 OTP \u0645\u0632\u064a\u0641 \u0623\u0648 \u0631\u0645\u0632 QR.',
       previewCaption: 'معاينة — نموذج للنتيجة',
       howItWorksEyebrow: 'كيف يعمل',
       howItWorksSub: 'معاينة حية لمراحل التدقيق',
@@ -776,13 +755,6 @@ const rawTranslations: Record<Language, Translations> = {
       purgeBtn: 'Purge Session',
       purgeSuccess: 'Session cleared: all memory data purged successfully.',
     },
-    footer: {
-      poweredBy: 'Analysis powered by',
-      stackDesc: 'Kashif Hybrid Multi-Provider Architecture (OpenAI · Gemini · Groq · Brev) with strict deterministic guardrails',
-      autoFallback: 'auto-fallback',
-      zeroPersistence: 'Strict in-memory zero persistence · AI advises, you decide',
-      reliabilityLink: 'View reliability benchmark results & technical architecture →',
-    },
     hero: {
       eyebrow: 'PRIVACY AUDIT',
       headlinePrefix: 'See what a',
@@ -795,8 +767,8 @@ const rawTranslations: Record<Language, Translations> = {
       stat2Label: 'In-memory volatile audit',
       stat3Value: '0',
       stat3Label: 'Passwords requested',
-      scamShieldSwitchPrompt: 'Suspecting a suspicious text or direct message instead?',
-      scamShieldSwitchSub: 'Switch to Scam Shield to audit a text, delivery link, or fake banking OTP.',
+      scamShieldSwitchPrompt: 'Suspicious SMS, message or QR code?',
+      scamShieldSwitchSub: 'Switch to Scam Shield to check a text, delivery link, fake OTP or QR code.',
       previewCaption: 'Preview — example result',
       howItWorksEyebrow: 'HOW IT WORKS',
       howItWorksSub: 'Live preview of the audit process',

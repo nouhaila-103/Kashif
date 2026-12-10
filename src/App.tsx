@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header.tsx';
-import { Footer } from './components/Footer.tsx';
 import { AmbientBackground } from './components/AmbientBackground.tsx';
 import { ScamShieldModule } from './components/ScamShield/ScamShieldModule.tsx';
 import { ExposureCheckModule } from './components/ExposureCheck/ExposureCheckModule.tsx';
@@ -76,7 +75,7 @@ export default function App() {
       <AmbientBackground />
 
       {/* Main interactive UI layer (positioned above ambient background at z-10) */}
-      <div className="relative z-10 min-h-screen flex flex-col justify-between">
+      <div className="relative z-10">
         {/* Header with Exposure Check leading */}
         <Header
           activeTab={activeTab}
@@ -95,7 +94,7 @@ export default function App() {
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <main className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
           {activeTab === 'exposureCheck' && (
             <ExposureCheckModule
               lang={lang}
@@ -125,14 +124,7 @@ export default function App() {
             <MonitoringDashboard lang={lang} />
           )}
         </main>
-
-        {/* Technical Footer */}
-        <Footer
-          lastExecution={lastExecution}
-          onOpenBenchmarks={() => setActiveTab('benchmarks')}
-          lang={lang}
-        />
-      </div>
+</div>
 
     </div>
   );
