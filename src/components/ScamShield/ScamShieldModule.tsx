@@ -438,17 +438,7 @@ export const ScamShieldModule: React.FC<ScamShieldModuleProps> = ({
           )}
 
           {/* Action CTA Button */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-            <div className="flex items-center gap-2 text-xs text-[#645D73]">
-              <Sparkles className="w-4 h-4 text-[#7C3AED]" />
-              <span>
-                {lang === 'ar'
-                  ? 'تحويل تلقائي فوري بين النماذج (OpenAI · Gemini · Groq · Brev)'
-                  : lang === 'en'
-                  ? 'Real-time multi-provider routing (OpenAI · Gemini · Groq · Brev)'
-                  : 'Bascule automatique multi-modèles (OpenAI · Gemini · Groq · Brev)'}
-              </span>
-            </div>
+          <div className="flex flex-col sm:flex-row items-center sm:justify-end gap-4 pt-2">
 
             <button
               onClick={() => handleRunAnalysis()}
